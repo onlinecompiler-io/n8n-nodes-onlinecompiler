@@ -34,6 +34,8 @@ The free plan includes 100,000 runs a month, commercial use allowed, no credit c
 
 **Grade student submissions.** Use Run Tests with the exercise's test cases, Scoring set to Percent, and write `score` and `verdict` back to a sheet or your LMS.
 
+A ready-made version is in [`examples/grade-coding-submissions.json`](examples/grade-coding-submissions.json): an n8n form where a student picks a language and pastes a program, Run Tests against three tests of one exercise, and a closing page with the score and what failed. Import it (Workflows, Import from File), choose your OnlineCompiler.io credential in the Run the tests node, then change the exercise text and tests to your own.
+
 **Let an AI agent check its own code.** Add the node as a tool to an AI Agent with Run Code; the agent sends the program and reads the output before answering.
 
 ## Compatibility

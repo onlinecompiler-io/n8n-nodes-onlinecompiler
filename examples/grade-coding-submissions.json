@@ -1,0 +1,102 @@
+{
+  "name": "Grade coding submissions with OnlineCompiler.io",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Submit your solution: Sum of a list",
+        "formDescription": "Read a number n on the first line, then n whole numbers on the second line, and print their sum. Pick your language, paste your program and press Submit: it runs against the teacher's tests and you see your result straight away.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Your name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Language",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  { "option": "python-3.14" },
+                  { "option": "nodejs-24" },
+                  { "option": "openjdk-25" },
+                  { "option": "g++-15" },
+                  { "option": "gcc-15" },
+                  { "option": "dotnet-csharp-10" }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Code",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5b0f6d0e-1f6e-4a52-9a43-0d8a3f6c2a11",
+      "name": "Submission form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [0, 0],
+      "webhookId": "0d7e4c55-6c1e-4b9b-8f43-2f3a6f0b9c21"
+    },
+    {
+      "parameters": {
+        "operation": "runTests",
+        "compiler": "={{ $json.Language }}",
+        "code": "={{ $json.Code }}",
+        "tests": {
+          "test": [
+            { "input": "3\n1 2 3", "expectedOutput": "6" },
+            { "input": "1\n-5", "expectedOutput": "-5" },
+            { "input": "4\n1000000 2000000 3000000 4000000", "expectedOutput": "10000000" }
+          ]
+        },
+        "scoring": "percent",
+        "options": {}
+      },
+      "id": "a3c9e2f4-7d1b-4c8e-9f2a-6b5d4e3c2b10",
+      "name": "Run the tests",
+      "type": "n8n-nodes-onlinecompiler.onlineCompiler",
+      "typeVersion": 1,
+      "position": [260, 0],
+      "credentials": {
+        "onlineCompilerApi": {
+          "id": "",
+          "name": "OnlineCompiler.io account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "={{ $json.verdict === 'accepted' ? 'All tests passed' : 'Not all tests passed yet' }}",
+        "completionMessage": "={{ $('Submission form').item.json['Your name'] }}, your score is {{ $json.score }} out of 100. {{ $json.summary }}",
+        "options": {}
+      },
+      "id": "c7e1d3b5-2a4f-4e6c-8b9d-1f0e2d3c4b5a",
+      "name": "Show the result",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [520, 0]
+    }
+  ],
+  "connections": {
+    "Submission form": {
+      "main": [[{ "node": "Run the tests", "type": "main", "index": 0 }]]
+    },
+    "Run the tests": {
+      "main": [[{ "node": "Show the result", "type": "main", "index": 0 }]]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
