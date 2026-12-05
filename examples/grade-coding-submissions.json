@@ -3,6 +3,69 @@
   "nodes": [
     {
       "parameters": {
+        "content": "## Grade coding submissions with OnlineCompiler.io\n\n### How it works\nA programming class gets an auto-graded exercise with no servers to run.\n1. A student opens the n8n form, picks a language, pastes a program and submits.\n2. **Run the tests** (community node `n8n-nodes-onlinecompiler`) sends the code to OnlineCompiler.io, which runs it in a fresh sandbox against the teacher's three tests and compares each output with the expected one.\n3. Every attempt is saved to the **Grading attempts** data table (created on the first run), so the teacher sees each student's score and attempts in one place.\n4. The student gets a pass page, or a page that says which tests failed and why, and can try again.\n\n### Setup\n1. Install the verified community node `n8n-nodes-onlinecompiler` (tested with 0.1.2 on n8n 2.50): search for OnlineCompiler.io in the nodes panel ([installation guide](https://docs.n8n.io/integrations/community-nodes/installation/)).\n2. Sign in at [onlinecompiler.io](https://onlinecompiler.io) and create a REST API key on the [API Keys page](https://api.onlinecompiler.io/compilers/api-keys/?utm_source=n8n). The free plan has 100,000 runs a month, no card; each test counts as one run.\n3. Create an **OnlineCompiler.io API** credential with that key and choose it in **Run the tests**.\n4. Publish the workflow, open the form's URL and submit one correct and one wrong solution. Results appear under **Data tables**.\n\n### Customization\nReplace the form text and the tests in **Run the tests** with your own exercise: each test is an input and an expected output. The Language list holds OnlineCompiler.io compiler ids ([46 languages](https://onlinecompiler.io/languages)). Switch Scoring to All or Nothing, or add a Google Sheets or email step after **Log the attempt**.",
+        "height": 760,
+        "width": 500
+      },
+      "id": "e2b7c1d4-5f6a-4b3c-9d8e-7f6a5b4c3d21",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Grade in a sandbox\nThe form hands the program to OnlineCompiler.io with the teacher's tests. Each test runs in a fresh sandbox with no network; the node returns a verdict per test, a score and a signed receipt.",
+        "height": 300,
+        "width": 460,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        140
+      ],
+      "id": "ff399781-54d7-428e-aec7-7dbc1fc45247",
+      "name": "Step 1 note"
+    },
+    {
+      "parameters": {
+        "content": "### 2. Keep a record\nThe table is created on the first run, then each attempt adds a row: student, language, verdict, score and the submission id.",
+        "height": 300,
+        "width": 460,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        440,
+        140
+      ],
+      "id": "c296c4db-95f7-4e2a-ba7d-3a079c2cc412",
+      "name": "Step 2 note"
+    },
+    {
+      "parameters": {
+        "content": "### 3. Tell the student\nA pass page, or a page with the first failing test and each test's verdict, so the student can fix the program and submit again.",
+        "height": 460,
+        "width": 460,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        920,
+        100
+      ],
+      "id": "761dbd6f-827e-422c-aeec-5f8e7b325b7b",
+      "name": "Step 3 note"
+    },
+    {
+      "parameters": {
         "formTitle": "Submit your solution: Sum of a list",
         "formDescription": "Read a number n on the first line, then n whole numbers on the second line, and print their sum. Pick your language, paste your program and press Submit: it runs against the teacher's tests and you see your result straight away.",
         "formFields": {
@@ -16,12 +79,24 @@
               "fieldType": "dropdown",
               "fieldOptions": {
                 "values": [
-                  { "option": "python-3.14" },
-                  { "option": "nodejs-24" },
-                  { "option": "openjdk-25" },
-                  { "option": "g++-15" },
-                  { "option": "gcc-15" },
-                  { "option": "dotnet-csharp-10" }
+                  {
+                    "option": "python-3.14"
+                  },
+                  {
+                    "option": "nodejs-24"
+                  },
+                  {
+                    "option": "openjdk-25"
+                  },
+                  {
+                    "option": "g++-15"
+                  },
+                  {
+                    "option": "gcc-15"
+                  },
+                  {
+                    "option": "dotnet-csharp-10"
+                  }
                 ]
               },
               "requiredField": true
@@ -39,7 +114,10 @@
       "name": "Submission form",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
-      "position": [0, 0],
+      "position": [
+        0,
+        300
+      ],
       "webhookId": "0d7e4c55-6c1e-4b9b-8f43-2f3a6f0b9c21"
     },
     {
@@ -49,9 +127,18 @@
         "code": "={{ $json.Code }}",
         "tests": {
           "test": [
-            { "input": "3\n1 2 3", "expectedOutput": "6" },
-            { "input": "1\n-5", "expectedOutput": "-5" },
-            { "input": "4\n1000000 2000000 3000000 4000000", "expectedOutput": "10000000" }
+            {
+              "input": "3\n1 2 3",
+              "expectedOutput": "6"
+            },
+            {
+              "input": "1\n-5",
+              "expectedOutput": "-5"
+            },
+            {
+              "input": "5\n7 -3 12 0 9",
+              "expectedOutput": "25"
+            }
           ]
         },
         "scoring": "percent",
@@ -61,35 +148,298 @@
       "name": "Run the tests",
       "type": "n8n-nodes-onlinecompiler.onlineCompiler",
       "typeVersion": 1,
-      "position": [260, 0],
-      "credentials": {
-        "onlineCompilerApi": {
-          "id": "",
-          "name": "OnlineCompiler.io account"
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "Grading attempts",
+        "columns": {
+          "column": [
+            {
+              "name": "student",
+              "type": "string"
+            },
+            {
+              "name": "language",
+              "type": "string"
+            },
+            {
+              "name": "verdict",
+              "type": "string"
+            },
+            {
+              "name": "score",
+              "type": "number"
+            },
+            {
+              "name": "passed",
+              "type": "number"
+            },
+            {
+              "name": "total",
+              "type": "number"
+            },
+            {
+              "name": "submission",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
         }
-      }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        300
+      ],
+      "id": "e0f99aaf-117a-47ab-bae9-c341b3e9a66a",
+      "name": "Make sure the log table exists"
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Grading attempts"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "student": "={{ $('Submission form').item.json['Your name'] }}",
+            "language": "={{ $('Submission form').item.json.Language }}",
+            "verdict": "={{ $('Run the tests').item.json.verdict }}",
+            "score": "={{ $('Run the tests').item.json.score }}",
+            "passed": "={{ $('Run the tests').item.json.passed }}",
+            "total": "={{ $('Run the tests').item.json.total }}",
+            "submission": "={{ $('Run the tests').item.json.submission }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "student",
+              "displayName": "student",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "verdict",
+              "displayName": "verdict",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "passed",
+              "displayName": "passed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "submission",
+              "displayName": "submission",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        300
+      ],
+      "id": "b6e38fc2-3a1f-4106-867a-3aeb1ce47e2d",
+      "name": "Log the attempt"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5d347ac8-f530-4644-9cd7-dade749d2a65",
+              "leftValue": "={{ $('Run the tests').item.json.verdict }}",
+              "rightValue": "accepted",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        300
+      ],
+      "id": "50dc2ca8-5663-4971-ab2e-c8da87a5a6e6",
+      "name": "All tests passed?"
     },
     {
       "parameters": {
         "operation": "completion",
         "respondWith": "text",
-        "completionTitle": "={{ $json.verdict === 'accepted' ? 'All tests passed' : 'Not all tests passed yet' }}",
-        "completionMessage": "={{ $('Submission form').item.json['Your name'] }}, your score is {{ $json.score }} out of 100. {{ $json.summary }}",
+        "completionTitle": "All tests passed",
+        "completionMessage": "={{ $('Submission form').item.json['Your name'] }}, your score is {{ $('Run the tests').item.json.score }} out of 100. {{ $('Run the tests').item.json.summary }} Your submission id is {{ $('Run the tests').item.json.submission }}.",
         "options": {}
       },
-      "id": "c7e1d3b5-2a4f-4e6c-8b9d-1f0e2d3c4b5a",
-      "name": "Show the result",
       "type": "n8n-nodes-base.form",
       "typeVersion": 1,
-      "position": [520, 0]
+      "position": [
+        1200,
+        200
+      ],
+      "id": "6f7ff702-3470-4ba2-b93b-93a349e0e4ae",
+      "name": "Show the pass page"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "Not all tests passed yet",
+        "completionMessage": "={{ $('Submission form').item.json['Your name'] }}, your score is {{ $('Run the tests').item.json.score }} out of 100. {{ $('Run the tests').item.json.compile_error ? 'The program did not compile: ' + $('Run the tests').item.json.compile_error.slice(0, 300) : $('Run the tests').item.json.summary + ' Per test: ' + $('Run the tests').item.json.tests.map((t, i) => 'test ' + (i + 1) + ' ' + (t.verdict === 'accepted' ? 'passed' : t.verdict.replace(/_/g, ' '))).join(', ') + '.' }} Fix it and submit again.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        420
+      ],
+      "id": "0cf31c85-0f39-48ca-b3b5-36766fe41d48",
+      "name": "Show what to fix"
     }
   ],
   "connections": {
     "Submission form": {
-      "main": [[{ "node": "Run the tests", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Run the tests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Run the tests": {
-      "main": [[{ "node": "Show the result", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Make sure the log table exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make sure the log table exists": {
+      "main": [
+        [
+          {
+            "node": "Log the attempt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log the attempt": {
+      "main": [
+        [
+          {
+            "node": "All tests passed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All tests passed?": {
+      "main": [
+        [
+          {
+            "node": "Show the pass page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show what to fix",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "pinData": {},

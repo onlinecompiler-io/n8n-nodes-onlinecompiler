@@ -23,7 +23,7 @@ export class OnlineCompilerApi implements ICredentialType {
 			required: true,
 			default: '',
 			description:
-				'A REST API key from the API Keys page of your OnlineCompiler.io dashboard (https://api.onlinecompiler.io/compilers/api-keys/). The free plan includes 100,000 runs a month.',
+				'A REST API key from the API Keys page of your OnlineCompiler.io dashboard (https://api.onlinecompiler.io/compilers/api-keys/?utm_source=n8n). The free plan includes 100,000 runs a month.',
 		},
 	];
 
